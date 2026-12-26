@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>科研适配度测评 · 简约版</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142d35;--sub:#536469;--accent:#145A4D;--light:#DDF1EA;--line:#d9dedc;--bg:#f6f6f1}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+main,header{width:min(100% - 36px,620px);margin:auto}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:26px 0 19px;font-weight:bold;letter-spacing:1px;font-size:14px}
+header b{color:var(--accent)}
+main{padding-bottom:calc(36px + env(safe-area-inset-bottom))}
+a{color:var(--accent);text-decoration:none}
+button,a.btn,input{font:inherit;border:0;border-radius:15px;min-height:51px;padding:12px 18px}
+button,a.btn{cursor:pointer;font-weight:600;color:white;background:var(--accent);display:block;width:100%;text-align:center;transition:background .16s}
+button:disabled{opacity:.45;cursor:default}
+.ghost{color:var(--accent);background:var(--light)}
+.link{width:auto;background:none;color:var(--accent);font-size:14px;min-height:44px;padding:5px}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ce762b;outline-offset:2px}
+h1,h2,p{margin:0}
+h1{letter-spacing:-.04em;font-size:clamp(29px,7.7vw,43px);line-height:1.32;margin:14px 0}
+h2{font-size:20px;line-height:1.45;margin-bottom:13px}
+p+p,ol+p{margin-top:15px}
+small{font:700 12px/1.5 Arial,sans-serif;letter-spacing:1.7px}
+.muted,footer{color:var(--sub);font-size:13px;line-height:1.75;margin:15px 2px}
+footer{text-align:center}
+.hero,.identity,.paper{border-radius:24px;padding:clamp(20px,5vw,32px);margin-bottom:16px}
+.hero,.identity{background:var(--accent);color:#fff;position:relative;overflow:hidden}
+.hero{padding-top:28px}
+.hero h1{margin-top:32px}
+.hero p,.identity p{opacity:.95;max-width:30em}
+.hero small,.identity small{color:#fff}
+.hero div,.identity div{display:flex;flex-wrap:wrap;gap:7px;margin-top:22px}
+span.tag,.identity span{border-radius:8px;background:#ffffff21;padding:4px 9px;font-size:13px}
+.orbit{position:absolute;width:43%;right:-6%;top:-12%;pointer-events:none}
+.paper{background:white;border:1px solid #e1e5e1}
+.paper p strong{display:block;color:var(--accent);font-size:14px;margin-bottom:3px}
+.points{display:grid;gap:14px}
+.points p{margin:0;display:flex;gap:14px;align-items:baseline;font-size:15px}
+.points b{font-size:13px;color:var(--accent);letter-spacing:1px}
+nav{margin:12px 0}
+nav button{flex:1}
+nav .ghost{max-width:36%}
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;font-weight:bold;color:var(--accent);font-size:15px}
+details p{margin-top:10px;font-size:15px}
+li{padding-left:4px;margin:10px 0}
+ol{padding-left:22px}
+meter,progress{display:block;width:100%;height:7px;border:none;background:#e1e4df;accent-color:var(--accent);margin:0 0 22px;border-radius:8px;overflow:hidden}
+progress::-webkit-progress-bar{background:#e1e4df}
+progress::-webkit-progress-value{background:var(--accent)}
+.question{font-size:clamp(21px,5.5vw,26px);margin:10px 0 24px}
+.option{display:flex;gap:13px;align-items:center;text-align:left;background:white;border:1.5px solid var(--line);color:var(--ink);font-weight:400;margin-top:11px;padding:15px;line-height:1.55}
+.option b{display:grid;place-items:center;flex:0 0 29px;height:29px;color:var(--accent);background:var(--light);border-radius:9px;font-size:14px}
+.option[aria-pressed=true]{border-color:var(--accent);background:var(--light);box-shadow:inset 0 0 0 1px var(--accent)}
+.option[aria-pressed=true] b{background:var(--accent);color:white}
+.likert .option{padding:10px 14px;margin-top:7px}
+input{display:block;border:1px solid #a7b7b3;width:100%;margin:12px 0;background:#fff;letter-spacing:1px}
+.error{color:#9d381c;font-size:14px;margin-bottom:10px}
+#picture{display:block;width:100%;border-radius:15px}
+#notice{font-size:14px;color:var(--accent);text-align:center}
+@media print{header,footer,button,nav,.noprint,#card{display:none!important}body{background:white}.identity{color:#142d35;background:white;border:1px solid}.identity small{color:#142d35}.paper{break-inside:avoid}main{width:100%}}
+</style>
+<header><b>✳　科研适配度测评</b><span>简约版</span></header>
+<main id="app"></main>
+<script>
+'use strict'
+const deep=false,num=deep?50:15,ver='简约版',app=document.getElementById('app'),key='rf-v3-'+num
+const preview=[["0","导师突然说“这个方向你怎么看”，你的大脑怎么开机？","借白板边讲边想，听听大家的反应","先在纸上画好逻辑，再开口说"],["1","只剩十分钟读一篇论文，你会先看哪里？","直奔图表，看看实际观察到了什么","先读讨论，找它想解释的大问题"],["2","合作者很喜欢一段你想删的文字，你会怎么谈？","把证据和结论排在一起，看哪句站得住","先弄清对方最想保住的意思，再一起改"]],box=["gF6dRsvD35/MTk2O2CQ7pg==","Z1Gf0SSbtVxn/A07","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"]
+const scale=['完全不符合','较不符合','一半一半','较符合','完全符合','还没经历过 / 不清楚']
+const flip=i=>[1,3,4,7,8,11,12,16,17,19,22].includes(i)?1:0
+const choose=(q,i)=>q[0]<'4'&&flip(i)?q.slice(2).reverse():q.slice(2)
+let Q=preview,R=null,a=[],pos=0,storeOK=true
+const $=id=>document.getElementById(id)
+const orbit='<svg class="orbit" viewBox="0 0 200 200" aria-hidden="true" fill="none" stroke="#ffffff66"><circle cx="100" cy="100" r="69"/><circle cx="100" cy="100" r="90"/><ellipse cx="100" cy="100" rx="91" ry="28" transform="rotate(-35 100 100)"/><circle cx="45" cy="142" r="5" fill="#f9dda0"/><path fill="#f9dda0" stroke="none" d="M100 68Q102 98 132 100Q102 102 100 132Q98 102 68 100Q98 98 100 68"/></svg>'
+function show(s){app.innerHTML=s;window.scrollTo(0,0);const heading=app.querySelector('h1,h2');if(heading){heading.tabIndex=-1;heading.style.outline='none';heading.focus({preventScroll:true})}}
+function save(){try{localStorage.setItem(key,JSON.stringify(a))}catch{storeOK=false}}
+function read(){try{const b=JSON.parse(localStorage.getItem(key));if(Array.isArray(b)&&b.length<=num&&b.every((n,i)=>Number.isInteger(n)&&n>=0&&n<(i<12||i>=15&&i<23?2:i===13?3:i>=23&&i<48?6:4)))a=b}catch{storeOK=false}}
+function clearAll(){a=[];pos=0;try{localStorage.removeItem(key)}catch{}}
+function reset(){if(confirm('清除本版在这台设备上的答题记录？请先保存需要的报告。')){clearAll();home()}}
+function home(){
+ const desc=deep?['我适合怎样的<br>导师和课题？','想找一个能独立探索的组，还是有人带着拆题的组？从你最近的经历出发，准备下一场导师面谈。','约 8–12 分钟',['科研角色名片和趣味星座','五项研究条件，逐条回看答题依据','三条面谈问题和一份七天试做计划']]:['你在课题组里，<br>是什么角色？','组会突然取消，终于有了半天空闲。你会清空待办，还是去追昨天那个奇怪的结果？','约 2–3 分钟',['四组偏好，看看你习惯怎样做研究','解锁一个科研角色和趣味星座','带走一张分享名片和下次组会的建议']]
+ show('<section class="hero">'+avatar(deep?9:5)+'<small>LAB NOTES　/　'+(deep?'02':'01')+'</small><h1>'+desc[0]+'</h1><p>'+desc[1]+'</p><div><span class="tag">'+num+' 道情境题</span><span class="tag">'+desc[2]+'</span></div></section><section class="paper points">'+desc[3].map((t,i)=>'<p><b>0'+(i+1)+'</b>'+t+'</p>').join('')+'</section><button id="start">'+(a.length===num?'查看我的报告':a.length?'继续答题 · 已答 '+a.length+' / '+num:R?'开始测评':'免费试答 3 题')+'</button><div class="row">'+(!R?'<button class="link" id="enter">已有兑换码，直接解锁</button>':'<span>本次已解锁</span>')+(a.length?'<button class="link" id="reset">清除记录</button>':'')+'</div><footer>按你最近的真实反应来选，每道题都没有标准答案。<br>原创趣味自评，仅供探索科研工作方式。<br>'+(storeOK?'答题记录保存在本浏览器，可随时清除。':'浏览器未开放存储，请在本页完成。')+(!R?'<br>完整测评需使用'+ver+'兑换码，刷新后需重新输入。':'')+'</footer>')
+ $('start').onclick=()=>{pos=a.length;resume()};if($('enter'))$('enter').onclick=()=>{pos=a.length;gate()};if($('reset'))$('reset').onclick=reset
+}
+function resume(){if(!R&&pos>=3)return gate();if(pos===num)return results();quiz()}
+function gate(){
+ show('<section class="paper"><small>LAB NOTES　/　'+num+'</small><h1>解锁'+ver+'</h1><p>'+(a.length?'已保留 '+a.length+' 道回答。':'')+'输入交付材料中的'+num+' 题兑换码，'+(a.length===num?'查看已完成的报告。':'继续这份测评。')+'</p><form><label for="pass">兑换码</label><input id="pass" type="password" placeholder="请输入本版兑换码" maxlength="80" autocomplete="off" required><div class="error" role="alert" id="err"></div><button id="open">解锁'+ver+'</button></form><p class="muted">两版兑换码分别使用。兑换码可重复使用，请妥善保管。</p></section><button class="link" id="back">返回首页</button>')
+ $('back').onclick=home
+ app.querySelector('form').onsubmit=async e=>{e.preventDefault();const btn=$('open'),err=$('err');btn.disabled=true;err.textContent='';$('back').disabled=true
+ if(!window.crypto?.subtle){err.textContent='请使用新版浏览器打开 HTTPS 页面。';btn.disabled=$('back').disabled=false;return}
+ try{const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),c=crypto.subtle
+ const pw=await c.importKey('raw',new TextEncoder().encode($('pass').value.toUpperCase().replace(/[-\s]/g,'')),'PBKDF2',false,['deriveKey'])
+ const dk=await c.deriveKey({name:'PBKDF2',salt:bytes(box[0]),iterations:600000,hash:'SHA-256'},pw,{name:'AES-GCM',length:256},false,['decrypt'])
+ const p=await c.decrypt({name:'AES-GCM',iv:bytes(box[1])},dk,bytes(box[2]))
+ const data=JSON.parse(new TextDecoder().decode(p));Q=data.Q;R=data.R
+ }catch{err.textContent='未能解锁。请核对是否为'+ver+'的兑换码，或重新复制完整的码。';btn.disabled=$('back').disabled=false;return}
+ resume()}
+}
+function quiz(){
+ const q=Q[pos],likert=pos>=23&&pos<48,opts=likert?scale:choose(q,pos)
+ const cat=pos<12||pos>=15&&pos<23?'科研偏好':pos<15?'星座小剧场':likert?'我的近况':'导师与选题'
+ show('<div class="row"><button class="link" id="exit">‹ 首页</button><small>'+cat+'　'+(pos+1)+' / '+num+'</small></div><progress value="'+a.length+'" max="'+num+'" aria-label="已完成"></progress><h1 class="question">'+q[1]+'</h1><div class="'+(likert?'likert':'')+'">'+opts.map((t,i)=>'<button class="option" aria-pressed="'+(a[pos]===i)+'"><b>'+(likert?i===5?'–':i+1:'ABCD'[i])+'</b>'+t+'</button>').join('')+'</div><nav><button class="ghost" id="prev">'+(pos?'上一题':'返回')+'</button><button id="next" '+(a[pos]===undefined?'disabled':'')+'>'+(!R&&pos===2?'解锁后继续':pos===num-1?'查看报告':'下一题')+'</button></nav><p class="muted">'+(!R?'免费试答 · 第 '+(pos+1)+' / 3 题，完整报告需本版兑换码。':likert?'按近三个月的经历选择。还不清楚的项目不会计入均分。':pos>=12&&pos<15?'趣味彩蛋，不影响研究条件或角色。':storeOK?'已答 '+a.length+' 题 · 进度保存在本浏览器。':'进度仅在当前页有效，请勿刷新。')+'</p>')
+ $('exit').onclick=home;$('prev').onclick=()=>{if(!pos)return home();pos--;quiz()}
+ app.querySelectorAll('.option').forEach((b,i)=>b.onclick=()=>{a[pos]=i;save();app.querySelectorAll('.option').forEach((c,j)=>c.setAttribute('aria-pressed',i===j));$('next').disabled=false})
+ $('next').onclick=()=>{pos++;resume()}
+}
+const looks=[
+['fox','#FF985C','board','组会可以散，结论得留下。','你开会负责控场还是放飞？'],
+['frog','#94D8A9','scope','先别散，我好像找到哪儿不对了。','哪一个细节会让你突然坐直？'],
+['bear','#EBB47B','board','大家都有空的那天，被我找到了。','组里最会排时间的人是谁？'],
+['rabbit','#FFAFC2','mic','我就随便聊聊，怎么又聊出个选题？','你最好的选题是在哪聊出来的？'],
+['cat','#92BFF7','board','给我一块白板，我能把团建开成开题。','谁是你们组的白板常驻嘉宾？'],
+['chick','#FFCF53','bulb','点子管够，工期另算。','你脑子里现在有几个坑？'],
+['panda','#FDF7E8','mic','你俩其实在说同一件事。','你们组里谁最会翻译导师的话？'],
+['frog','#91D8CE','bulb','等一下，你们俩的课题能不能拼起来？','谁最常把聊天变成新项目？'],
+['bear','#A9C3F5','flask','你说跑通了，我再跑一次。','你把步骤记在哪儿？'],
+['cat','#FFAB62','scope','这颗点，怎么看都很可疑。','离群点出现，你会追下去吗？'],
+['panda','#FFFAEF','cup','教程写好了，第三步容易踩坑。','你最想收到哪份实验室指南？'],
+['rabbit','#D3B4FC','scope','这句看起来没用，我先记一下。','哪句闲聊被你写进了笔记？'],
+['fox','#F8AE81','flask','如果假设成立，下一步应该看见什么？','最想推翻自己哪个猜想？'],
+['cat','#B0A1F5','bulb','本来要睡了，突然想通一个问题。','你的灵感一般几点来？'],
+['chick','#F6BB86','cup','我只想知道，这件事最后能帮到谁。','你最想让谁读到你的研究？'],
+['rabbit','#91CBEA','star','先别下结论，我还有另一个版本。','同一个结果，你有几种解释？']
+]
+function avatar(i,moving=true){
+const [animal,color,prop]=looks[i],ink='#182B35',ears={
+ cat:'<path d="M48 98L42 36Q43 24 54 30L94 55M144 57L184 29Q194 24 194 38L191 106" fill="'+color+'"/><path d="M56 70L55 46L77 61M163 62L182 45L180 72" fill="#FF9487" stroke="none"/>',
+ fox:'<path d="M51 103L33 33Q31 21 43 26L100 56M139 56L191 25Q206 19 201 36L185 109" fill="'+color+'"/><path d="M44 43L72 62L53 77M191 42L165 61L182 78" fill="'+ink+'" stroke="none"/>',
+ rabbit:'<path d="M69 76C29 -2 90 -16 102 59M131 59C151 -21 203 1 162 83" fill="'+color+'"/><path d="M80 54L73 31M151 55L163 31" stroke="#FF8D95" stroke-width="8"/>',
+ bear:'<g fill="'+color+'"><circle cx="62" cy="66" r="27"/><circle cx="175" cy="66" r="27"/></g><path d="M54 65Q61 52 72 66M164 65Q176 52 183 65" fill="none" stroke-width="8"/>',
+ panda:'<circle cx="61" cy="64" r="28"/><circle cx="174" cy="64" r="28"/>',
+ chick:'<path d="M98 59Q70 11 116 38Q134 1 140 53" fill="'+color+'"/>',
+ frog:'<g fill="'+color+'"><circle cx="78" cy="65" r="30"/><circle cx="156" cy="65" r="30"/></g>'
+}[animal]
+const item={
+ scope:'<path d="M155 147L190 109" stroke-width="16"/><circle cx="192" cy="101" r="31" fill="#BDEBF4"/><path d="M178 99Q179 88 192 86" fill="none" stroke="white" stroke-width="7"/><circle cx="202" cy="109" r="5" fill="#FA7D52"/>',
+ board:'<rect x="162" y="106" width="53" height="65" rx="7" fill="#FFDB78"/><rect x="176" y="100" width="24" height="12" rx="4" fill="white"/><path d="M174 128H202M174 141H196M174 153H186" fill="none" stroke-width="4"/>',
+ mic:'<path d="M169 151L193 107" stroke-width="21"/><path d="M169 151L193 107" stroke="#F57D71" stroke-width="11"/><circle cx="199" cy="97" r="21" fill="#A5CEFA"/><path d="M181 89L213 105"/>',
+ bulb:'<path fill="#FFDC60" d="M177 141C177 120 160 120 160 98A29 29 0 1 1 218 98C218 120 201 120 201 141Z"/><path d="M179 150H198M189 136V112L180 101M189 112L198 101M189 55V43M216 66L225 57" fill="none"/><path d="M172 98Q172 87 183 84" fill="none" stroke="#FFF"/>',
+ flask:'<path fill="#E2F8FF" d="M177 93H203V119L224 157Q228 170 214 170H165Q152 170 155 157L177 119Z"/><path fill="#36C598" d="M173 140Q188 130 207 141L218 161Q219 165 212 165H165Q160 165 164 158Z" stroke="none"/><path d="M174 93H206"/><circle cx="187" cy="150" r="5" fill="white" stroke="none"/><circle cx="198" cy="72" r="6" fill="#81E4D6"/>',
+ cup:'<circle cx="211" cy="141" r="16" fill="none"/><path fill="#FF9179" d="M157 122H211V159Q210 172 198 172H171Q158 172 157 160Z"/><path d="M179 109Q170 101 180 91M195 110Q187 102 196 91" fill="none"/>',
+ star:'<path fill="#FFDA64" d="M189 80L202 106L230 111L210 132L215 160L189 147L162 161L168 132L147 111L176 106Z"/><path d="M181 120V125M197 120V125"/>'
+}[prop]
+const eyeY=animal==='frog'?70:102
+const eyes=[87,143].map((x,j)=>'<g transform="translate('+(animal==='frog'?x+(j?12:-10):x)+' '+eyeY+')">'+(animal==='panda'?'<ellipse rx="20" ry="17" transform="rotate(-32)"/>':'')+([0,4,8,12,14].includes(i)?'<circle r="21" fill="#FFFFFFAA" stroke-width="4"/>':'')+'<g class="blink"><ellipse rx="6" ry="10" stroke="none"/><circle cx="2" cy="-4" r="2.5" fill="white" stroke="none"/></g></g>').join('')
+return '<svg viewBox="0 0 240 242" width="600" height="605" class="pet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+(moving?'<style>@media(prefers-reduced-motion:no-preference){.floaty{animation:bob 3.6s ease-in-out infinite}.blink{animation:wink 4s infinite;transform-origin:0 0}.wave{animation:lift 3.6s ease-in-out infinite;transform-origin:166px 157px}@keyframes bob{50%{transform:translateY(-5px)}}@keyframes wink{0%,43%,49%,100%{transform:scaleY(1)}46%{transform:scaleY(.08)}}@keyframes lift{50%{transform:rotate(-9deg)}}}</style>':'')+
+ '<ellipse cx="119" cy="226" rx="80" ry="8" fill="#101D3830"/><g class="floaty" stroke="'+ink+'" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round" fill="'+ink+'"><path d="M74 198V217Q70 232 100 224L104 206M129 205L131 222Q158 231 157 215L154 198"/><path d="M58 202Q56 147 95 135H142Q184 151 177 202Q130 219 58 202" fill="#FFFDF6"/><path d="M84 146L119 194L150 146" fill="'+color+'"/><path d="M118 194V207M136 190H156M147 188V179" fill="none" stroke-width="4"/>'+ears+
+ '<path d="M43 106C43 66 73 48 116 48S190 64 190 106Q191 155 117 155Q40 155 43 106Z" fill="'+color+'"/>'+
+ (animal==='fox'?'<path d="M49 112Q83 97 115 128Q152 99 184 111Q175 152 116 152Q58 150 49 112Z" fill="#FFF5E4" stroke="none"/>':'')+
+ '<g fill="#FC877B" stroke="none" opacity=".78"><ellipse cx="65" cy="120" rx="11" ry="6"/><ellipse cx="165" cy="120" rx="11" ry="6"/></g>'+eyes+
+ ([0,4,8,12,14].includes(i)?'<path d="M108 102H122"/>':'')+
+ (animal==='chick'?'<path d="M101 119L116 110L132 119L116 130Z" fill="#FF9444"/>':animal==='frog'?'<path d="M79 114Q115 149 151 114" fill="none"/>':'<path d="M105 123Q116 '+(i%3===1?117:137)+' 126 123" fill="none" stroke-width="4"/>')+
+ '<path d="M75 166Q53 153 38 166Q29 183 53 190L74 184Z" fill="#fff"/><ellipse cx="42" cy="164" rx="14" ry="13" fill="'+color+'"/><g class="wave">'+item+'<ellipse cx="167" cy="161" rx="15" ry="14" fill="'+color+'"/></g></g></svg>'
+}
+function report(Q,R,a,deep){
+ const picks=Q.map((q,i)=>q[0]<'4' ? (a[i]^flip(i)):a[i])
+ const axes=[['一起讨论','独自梳理','想法成形','碰到新问题，先找人聊十分钟。','会前先要议题，给自己留一段安静准备的时间。'],['具体事实','整体联系','读懂材料','从一张图出发，给每条判断标上出处。','先画一张概念图，再替每条连线补上证据。'],['判断标准','人的需求','做出取舍','把分歧变成能核实的标准，再问谁会受影响。','先问清各方想解决什么，再约定一个共同标准。'],['提前规划','保留弹性','推进节奏','约好固定的交付节奏，另外留半天空档。','给探索留空间，同时定下必须做选择的日期。']]
+ const votes=axes.map((d,i)=>{const ids=Q.map((q,j)=>q[0]==i?j:-1).filter(j=>j>=0);const n=ids.filter(j=>picks[j]).length,b=+(n>ids.length/2);return {d,b,n:Math.max(n,ids.length-n),m:ids.length,idx:ids.find(j=>picks[j]===b)}})
+ const role=R[parseInt(votes.map(v=>v.b).join(''),2)]
+ const starIds=['z','y','x'].map(k=>picks[Q.findIndex(q=>q[0]===k)])
+ const [el,mode,backup]=starIds, star=['白羊','狮子','射手','摩羯','金牛','处女','天秤','水瓶','双子','巨蟹','天蝎','双鱼'][el*3+mode]+'座'
+ const starText=['说干就干，最爱把“有机会”变成“现在就试”。','有个值得挑战的问题，你就愿意守到谢幕。','刚解开一个谜，已经打包去下一个现场了。','混乱交到你手上，出来时已经有了第一版目录。','一个稳稳复现的小结果，够你开心一整个下午。','计划变了没关系，你连备选路线都有编号。','你一牵线，两篇陌生的论文就有了共同话题。','认准一条冷门联系，就能追出好几代参考文献。','你的脑内标签页永远比浏览器多开一张。','你能让组会里最沉默的同学也愿意开口。','一个细微的停顿，就能让你惦记那个没说完的问题。','别人说了半个故事，你替它想好了三个结局。'][el*3+mode]
+ let h='<section class="identity"><small>LAB NOTES　/　'+(deep?'50':'15')+'　·　我的科研角色</small><h1>'+role[0]+'</h1><p>'+role[1]+'</p><div>'+votes.map(v=>'<span>'+v.d[v.b]+'</span>').join('')+'</div></section>'
+ const block=(t,b)=>'<section class="paper"><h2>'+t+'</h2>'+b+'</section>'
+ const line=(t,s)=>'<p><strong>'+t+'</strong>'+s+'</p>'
+ const details=(t,s)=>'<details><summary>'+t+'</summary>'+s+'</details>'
+ h+=block('这张名片怎么来的',votes.map(v=>details(v.d[2]+'　'+v.d[v.b]+' · '+v.n+'/'+v.m,line('你在第 '+(v.idx+1)+' 题选了', '“'+Q[v.idx][2+v.b]+'”')+line('可以试试',v.d[3+v.b]))).join('')+'<p class="muted">每组取选择较多的一侧。分数显示选中次数，接近一半说明你也常用另一种方式。点开每一行可回看例子。</p>')
+ h+=block('你的科研星座 · '+star,'<p>'+starText+'</p>'+line('你的充电方式',Q[14][backup+2])+'<p class="muted">趣味彩蛋由第 13–15 题生成。道具选元素，会议角色定风格，卫星题选充电方式。与生日、科研能力和运势无关。</p>')
+ h+=block('组会里的你',line('容易卡住的地方',role[2])+line('下次开会前',role[3])+line('可以这样找搭子',votes[0].b?'“我先发一版想法，能不能请你帮我找一处没说清楚的地方？”':'“能不能给我十分钟把想法讲一遍？最后请你告诉我哪一步最难理解。”'))
+ h+='<p class="muted">这份原创自评只描述本次选择，未经标准化信效度检验。请用实际项目体验和面谈信息来判断是否读博。</p>'
+ return {h,role,star,starText,tags:votes.map(v=>v.d[v.b])}
+}
+function download(href,name){const link=document.createElement('a');link.href=href;link.download=name;document.body.append(link);link.click();link.remove()}
+function frame(info,i,step=0,w=960){
+ return new Promise((resolve,reject)=>{
+ const can=document.createElement('canvas');can.width=w;can.height=w*4/3;const ctx=can.getContext('2d');ctx.scale(w/960,w/960)
+ const img=new Image(),ink='#142d35',accent='#145A4D'
+ img.onload=()=>{
+ ctx.fillStyle='#f7f6ed';ctx.fillRect(0,0,960,1280)
+ function txt(s,y,size,c=ink,bold=true){ctx.fillStyle=c;ctx.font=(bold?'bold ':'')+size+'px Arial,"Microsoft YaHei","PingFang SC",sans-serif';ctx.textAlign='center';ctx.fillText(s,480,y,850)}
+ txt('✳   科 研 角 色 图 鉴    /    '+String(i+1).padStart(2,'0')+'   ·   16',92,31,accent)
+ ctx.fillStyle='#DDF1EA';ctx.beginPath();ctx.arc(480,388,255,0,Math.PI*2);ctx.fill()
+ ctx.drawImage(img,203,108+step*2,554,559)
+ txt(info.role[0],764,80);txt('“'+looks[i][3]+'”',850,38,accent)
+ txt(info.tags.join('   ·   '),930,31,ink,false)
+ txt('科研星座   /   '+info.star,1003,32,accent)
+ ctx.fillStyle=accent;ctx.fillRect(0,1070,960,210)
+ txt(looks[i][4],1162,43,'white');txt('科研适配度测评   ·   '+ver+'    /    趣味自评',1230,25,'white',false)
+ resolve(can)}
+ img.onerror=reject
+ const svg=avatar(i,false).replace('class="wave"','transform="rotate('+(-1.15*step)+' 166 157)"').replaceAll('class="blink"','transform="scale(1 '+(step===7?0.12:1)+')"')
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
+ })
+}
+async function animate(info,i){
+ const bytes=[],append=(...ns)=>bytes.push(...ns),word=v=>append(v&255,v>>8),str=t=>append(...new TextEncoder().encode(t))
+ str('GIF89a');word(450);word(600);append(247,0,0)
+ const colors=new Map(),palette=[]
+ for(let j=0;j<256;j++){const rgb=[Math.round((j>>5)*255/7),Math.round(((j>>2)&7)*255/7),(j&3)*85];palette.push(rgb)}
+ const fixed=['f7f6ed','142d35','182b35','ffffff','fffdf6','fff5e4','fc877b','ffda64','ff9179','bdebf4','ffdb78','ffdc60',looks[i][1].slice(1),'#145A4D'.slice(1),'#DDF1EA'.slice(1)]
+ fixed.forEach((hex,j)=>{const v=parseInt(hex,16);palette[j]=[v>>16,v>>8&255,v&255];colors.set(v,j)})
+ palette.forEach(x=>append(...x))
+ append(33,255,11);str('NETSCAPE2.0');append(3,1,0,0,0)
+ for(const step of [0,-2,-4,-6,-8,-7,-5,-3,0,4,7,5,2]){
+ const c=await frame(info,i,step,450),p=c.getContext('2d').getImageData(0,0,450,600).data
+ append(33,249,4,4);word(step===7?9:step===0?26:13);append(0,0,44,0,0,0,0);word(450);word(600);append(0,8)
+ let stream=[],pool=0,bits=0,dict=new Map(),next=258,width=9,last=-1
+ function emit(n){pool|=n<<bits;bits+=width;while(bits>=8){stream.push(pool&255);pool>>>=8;bits-=8}}
+ emit(256)
+ for(let j=0;j<p.length;j+=4){
+ const rgb=p[j]*65536+p[j+1]*256+p[j+2]
+ let v=colors.get(rgb)
+ if(v===undefined){let dist=Infinity;for(let k=0;k<256;k++){let t=palette[k],d=(p[j]-t[0])**2+(p[j+1]-t[1])**2+(p[j+2]-t[2])**2;if(d<dist){dist=d;v=k}}colors.set(rgb,v)}
+ if(last===-1){last=v;continue}
+ let id=last*256+v,known=dict.get(id)
+ if(known!==undefined){last=known;continue}
+ emit(last)
+ if(next===(1<<width)&&width<12)width++
+ if(next<4096)dict.set(id,next++);else{emit(256);dict.clear();next=258;width=9}
+ last=v
+ }
+ emit(last);if(next===(1<<width)&&width<12)width++;emit(257);if(bits)stream.push(pool&255)
+ for(let j=0;j<stream.length;j+=255){let block=stream.slice(j,j+255);append(block.length,...block)}append(0)
+ }
+ append(59);return new Blob([new Uint8Array(bytes)],{type:'image/gif'})
+}
+async function results(){
+ const info=report(Q,R,a,deep),i=R.indexOf(info.role)
+ show('<div id="content">'+info.h.replace('<h1>',avatar(i)+'<h1>').replace('</h1>','</h1><p class="quote">“'+looks[i][3]+'”</p>')+'</div><section class="paper" id="card"><h2>我的科研角色名片</h2><img id="picture" alt="科研角色分享图"><p class="muted">只展示趣味结果，不含分数和兑换码。也可长按图片保存。</p><nav><button id="png">保存图片</button><button class="ghost" id="gif">存动图</button></nav></section><nav><button id="copy">复制报告</button><button id="text">保存全文</button></nav><div id="notice" role="status"></div><div class="row"><button class="link" id="review">回看答案</button><button class="link" id="home">首页</button><button class="link" id="reset">清除并重测</button></div>')
+ const content=$('content').cloneNode(true);content.querySelectorAll('svg').forEach(s=>s.remove());content.querySelectorAll('p,strong,h1,h2,summary,li,span,small').forEach(s=>s.append('\n'));const txt='科研适配度测评 · '+ver+'\n'+content.textContent
+ $('review').onclick=()=>{pos=num-1;quiz()};$('home').onclick=home;$('reset').onclick=reset
+ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('notice').textContent='报告已复制'}catch{$('notice').innerHTML='<textarea readonly style="width:100%;height:160px"></textarea>';$('notice').firstChild.value=txt;$('notice').firstChild.select()}}
+ $('text').onclick=()=>download('data:text/plain;charset=utf-8,'+encodeURIComponent('\uFEFF'+txt),info.role[0]+'-'+ver+'.txt')
+ const pic=$('picture'),png=$('png'),gif=$('gif');png.disabled=true
+ try{const still=(await frame(info,i)).toDataURL();pic.src=still;png.disabled=false;png.onclick=()=>download(still,info.role[0]+'.png')}catch{pic.alt='当前浏览器无法导出名片，请截图保存。'}
+ gif.onclick=async()=>{gif.disabled=true;gif.textContent='生成中…';try{const url=URL.createObjectURL(await animate(info,i));pic.src=url;download(url,info.role[0]+'.gif');gif.textContent='再存一次';gif.onclick=()=>download(url,info.role[0]+'.gif')}catch{gif.textContent='重试动图';$('notice').textContent='当前浏览器无法生成动图，请尝试保存静态图片。'}finally{gif.disabled=false}}
+}
+const style=document.createElement('style')
+style.textContent='.pet{width:min(71%,245px);height:auto;margin:6px auto -6px;display:block}.identity{text-align:center}.identity div{justify-content:center}.identity h1{margin-bottom:6px}.quote{color:#ffdf9e;font-weight:bold}.identity p{margin-inline:auto}.identity p+p{margin-top:8px}.hero .pet{position:absolute;width:26%;right:2%;top:6px;transform:rotate(9deg)}@media(max-width:420px){.hero .pet{width:24%;top:4px}.hero h1{margin-top:38px}}'
+document.head.append(style)
+read();home()
+</script>
+</html>
