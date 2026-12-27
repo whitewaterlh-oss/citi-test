@@ -8,7 +8,7 @@
 *{box-sizing:border-box}
 :root{--ink:#142d35;--sub:#536469;--accent:#433676;--light:#E9E6FA;--line:#d9dedc;--bg:#f6f6f1}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Arial,"PingFang SC","Microsoft YaHei",sans-serif}
-main,header{width:min(100% - 36px,620px);margin:auto}
+main,header{width:calc(100% - 36px);max-width:620px;margin:auto}
 header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 header{padding:26px 0 19px;font-weight:bold;letter-spacing:1px;font-size:14px}
 header b{color:var(--accent)}
@@ -65,7 +65,15 @@ input{display:block;border:1px solid #a7b7b3;width:100%;margin:12px 0;background
 @media print{header,footer,button,nav,.noprint,#card{display:none!important}body{background:white}.identity{color:#142d35;background:white;border:1px solid}.identity small{color:#142d35}.paper{break-inside:avoid}main{width:100%}}
 </style>
 <header><b>✳　科研适配度测评</b><span>深度版</span></header>
-<main id="app"></main>
+<main id="app">
+  <section class="paper">
+    <h1>科研适配度测评 · 深度版</h1>
+    <p>如果一直停在这里，请点下方按钮重试，或复制当前网址到手机自带的浏览器打开。</p>
+    <noscript><p>当前浏览器未启用 JavaScript，请启用后重新打开。</p></noscript>
+    <nav><a class="btn" href="./index.html?retry=1">重新加载</a></nav>
+    <a href="../">返回版本选择</a>
+  </section>
+</main>
 <script>
 'use strict'
 const deep=true,num=deep?50:15,ver='深度版',app=document.getElementById('app'),key='rf-v3-'+num
@@ -77,9 +85,9 @@ let Q=preview,R=null,a=[],pos=0,storeOK=true
 const $=id=>document.getElementById(id)
 const orbit='<svg class="orbit" viewBox="0 0 200 200" aria-hidden="true" fill="none" stroke="#ffffff66"><circle cx="100" cy="100" r="69"/><circle cx="100" cy="100" r="90"/><ellipse cx="100" cy="100" rx="91" ry="28" transform="rotate(-35 100 100)"/><circle cx="45" cy="142" r="5" fill="#f9dda0"/><path fill="#f9dda0" stroke="none" d="M100 68Q102 98 132 100Q102 102 100 132Q98 102 68 100Q98 98 100 68"/></svg>'
 function show(s){app.innerHTML=s;window.scrollTo(0,0);const heading=app.querySelector('h1,h2');if(heading){heading.tabIndex=-1;heading.style.outline='none';heading.focus({preventScroll:true})}}
-function save(){try{localStorage.setItem(key,JSON.stringify(a))}catch{storeOK=false}}
-function read(){try{const b=JSON.parse(localStorage.getItem(key));if(Array.isArray(b)&&b.length<=num&&b.every((n,i)=>Number.isInteger(n)&&n>=0&&n<(i<12||i>=15&&i<23?2:i===13?3:i>=23&&i<48?6:4)))a=b}catch{storeOK=false}}
-function clearAll(){a=[];pos=0;try{localStorage.removeItem(key)}catch{}}
+function save(){try{localStorage.setItem(key,JSON.stringify(a))}catch(error){storeOK=false}}
+function read(){try{const b=JSON.parse(localStorage.getItem(key));if(Array.isArray(b)&&b.length<=num&&b.every((n,i)=>Number.isInteger(n)&&n>=0&&n<(i<12||i>=15&&i<23?2:i===13?3:i>=23&&i<48?6:4)))a=b}catch(error){storeOK=false}}
+function clearAll(){a=[];pos=0;try{localStorage.removeItem(key)}catch(error){}}
 function reset(){if(confirm('清除本版在这台设备上的答题记录？请先保存需要的报告。')){clearAll();home()}}
 function home(){
  const desc=deep?['我适合怎样的<br>导师和课题？','想找一个能独立探索的组，还是有人带着拆题的组？从你最近的经历出发，准备下一场导师面谈。','约 8–12 分钟',['科研角色名片和趣味星座','五项研究条件，逐条回看答题依据','三条面谈问题和一份七天试做计划']]:['你在课题组里，<br>是什么角色？','组会突然取消，终于有了半天空闲。你会清空待办，还是去追昨天那个奇怪的结果？','约 2–3 分钟',['四组偏好，看看你习惯怎样做研究','解锁一个科研角色和趣味星座','带走一张分享名片和下次组会的建议']]
@@ -91,13 +99,13 @@ function gate(){
  show('<section class="paper"><small>LAB NOTES　/　'+num+'</small><h1>解锁'+ver+'</h1><p>'+(a.length?'已保留 '+a.length+' 道回答。':'')+'输入交付材料中的'+num+' 题兑换码，'+(a.length===num?'查看已完成的报告。':'继续这份测评。')+'</p><form><label for="pass">兑换码</label><input id="pass" type="password" placeholder="请输入本版兑换码" maxlength="80" autocomplete="off" required><div class="error" role="alert" id="err"></div><button id="open">解锁'+ver+'</button></form><p class="muted">两版兑换码分别使用。兑换码可重复使用，请妥善保管。</p></section><button class="link" id="back">返回首页</button>')
  $('back').onclick=home
  app.querySelector('form').onsubmit=async e=>{e.preventDefault();const btn=$('open'),err=$('err');btn.disabled=true;err.textContent='';$('back').disabled=true
- if(!window.crypto?.subtle){err.textContent='请使用新版浏览器打开 HTTPS 页面。';btn.disabled=$('back').disabled=false;return}
+ if(!window.crypto || !window.crypto.subtle){err.textContent='请使用新版浏览器打开 HTTPS 页面。';btn.disabled=$('back').disabled=false;return}
  try{const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),c=crypto.subtle
  const pw=await c.importKey('raw',new TextEncoder().encode($('pass').value.toUpperCase().replace(/[-\s]/g,'')),'PBKDF2',false,['deriveKey'])
  const dk=await c.deriveKey({name:'PBKDF2',salt:bytes(box[0]),iterations:600000,hash:'SHA-256'},pw,{name:'AES-GCM',length:256},false,['decrypt'])
  const p=await c.decrypt({name:'AES-GCM',iv:bytes(box[1])},dk,bytes(box[2]))
  const data=JSON.parse(new TextDecoder().decode(p));Q=data.Q;R=data.R
- }catch{err.textContent='未能解锁。请核对是否为'+ver+'的兑换码，或重新复制完整的码。';btn.disabled=$('back').disabled=false;return}
+ }catch(error){err.textContent='未能解锁。请核对是否为'+ver+'的兑换码，或重新复制完整的码。';btn.disabled=$('back').disabled=false;return}
  resume()}
 }
 function quiz(){
@@ -183,7 +191,7 @@ function report(Q,R,a,deep){
  const quote=j=>'第 '+(j+1)+' 题「'+Q[j][1]+'」你选了“'+scale[a[j]]+'”。'
  const focus=target.un.length&&(!low||low.avg>=3.5)?target.un[0]:target.j
  const same=top&&top.avg===low.avg
- h+=block('读博前，先看这两处',line('可以借力的经验',top&&top.avg>=3.5?(same?'有几项得分相同，这里取一条例子。':'')+quote(top.ok.at(-1))+'下次面谈可以带上这次经历的具体记录。':'暂时没有均分达到 3.5 的维度。先做一次小项目，积累能用来回顾的经历。')+line('值得先核实 · '+target.name,quote(focus))+line(a[focus]===5?'补一条信息':a[focus]>=3?'把经验再用一次':'下一步这样做',Q[focus][2]))
+ h+=block('读博前，先看这两处',line('可以借力的经验',top&&top.avg>=3.5?(same?'有几项得分相同，这里取一条例子。':'')+quote(top.ok[top.ok.length-1])+'下次面谈可以带上这次经历的具体记录。':'暂时没有均分达到 3.5 的维度。先做一次小项目，积累能用来回顾的经历。')+line('值得先核实 · '+target.name,quote(focus))+line(a[focus]===5?'补一条信息':a[focus]>=3?'把经验再用一次':'下一步这样做',Q[focus][2]))
  h+=block('五项研究条件',ds.map(d=>details(d.name+'　'+d.show,'<p>'+d.note+'。有 '+d.ok.length+' 项可评，'+d.un.length+' 项待了解。</p>'+line('一条回答',quote(d.j))+line('行动建议',Q[d.j][2]))).join('')+'<p class="muted">第 24–48 题按符合程度从 1 到 5 取平均，未经历不计分。每项至少需要 3 个有效回答。3.5 仅用于挑选可复用经验。同分时举其中一例。环境支持单独反映外部条件。</p>')
  const guides=[['愿意带你拆题','新生第一次独立做项目时，您一般怎样帮助缩小问题？','我比较喜欢先把大问题拆小，能否让我带一页拆解来讨论？'],['给试错留空间，定期复盘','如果我带两条路线来，您会在什么节点帮我判断是否继续？','我想先做两轮小尝试，一周后带着记录来请您看方向。'],['能示范方法，标准明确','可以看一份脱敏的阶段汇报样例吗？第一版通常要做到多细？','有具体例子我上手更快，可以先按组里的样例做一次吗？'],['授权充分，能协调资源','如果项目依赖另一组的数据，谁来帮忙确认权限和进度？','我可以独立推进，想提前约好需要您协调时怎么联系。']]
  const g=guides[a[48]]
@@ -213,7 +221,7 @@ function frame(info,i,step=0,w=960){
  txt(looks[i][4],1162,43,'white');txt('科研适配度测评   ·   '+ver+'    /    趣味自评',1230,25,'white',false)
  resolve(can)}
  img.onerror=reject
- const svg=avatar(i,false).replace('class="wave"','transform="rotate('+(-1.15*step)+' 166 157)"').replaceAll('class="blink"','transform="scale(1 '+(step===7?0.12:1)+')"')
+ const svg=avatar(i,false).replace('class="wave"','transform="rotate('+(-1.15*step)+' 166 157)"').replace(/class="blink"/g,'transform="scale(1 '+(step===7?0.12:1)+')"')
  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
  })
 }
@@ -254,11 +262,11 @@ async function results(){
  show('<div id="content">'+info.h.replace('<h1>',avatar(i)+'<h1>').replace('</h1>','</h1><p class="quote">“'+looks[i][3]+'”</p>')+'</div><section class="paper" id="card"><h2>我的科研角色名片</h2><img id="picture" alt="科研角色分享图"><p class="muted">只展示趣味结果，不含分数和兑换码。也可长按图片保存。</p><nav><button id="png">保存图片</button><button class="ghost" id="gif">存动图</button></nav></section><nav><button id="copy">复制报告</button><button id="text">保存全文</button></nav><div id="notice" role="status"></div><div class="row"><button class="link" id="review">回看答案</button><button class="link" id="home">首页</button><button class="link" id="reset">清除并重测</button></div>')
  const content=$('content').cloneNode(true);content.querySelectorAll('svg').forEach(s=>s.remove());content.querySelectorAll('p,strong,h1,h2,summary,li,span,small').forEach(s=>s.append('\n'));const txt='科研适配度测评 · '+ver+'\n'+content.textContent
  $('review').onclick=()=>{pos=num-1;quiz()};$('home').onclick=home;$('reset').onclick=reset
- $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('notice').textContent='报告已复制'}catch{$('notice').innerHTML='<textarea readonly style="width:100%;height:160px"></textarea>';$('notice').firstChild.value=txt;$('notice').firstChild.select()}}
+ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('notice').textContent='报告已复制'}catch(error){$('notice').innerHTML='<textarea readonly style="width:100%;height:160px"></textarea>';$('notice').firstChild.value=txt;$('notice').firstChild.select()}}
  $('text').onclick=()=>download('data:text/plain;charset=utf-8,'+encodeURIComponent('\uFEFF'+txt),info.role[0]+'-'+ver+'.txt')
  const pic=$('picture'),png=$('png'),gif=$('gif');png.disabled=true
- try{const still=(await frame(info,i)).toDataURL();pic.src=still;png.disabled=false;png.onclick=()=>download(still,info.role[0]+'.png')}catch{pic.alt='当前浏览器无法导出名片，请截图保存。'}
- gif.onclick=async()=>{gif.disabled=true;gif.textContent='生成中…';try{const url=URL.createObjectURL(await animate(info,i));pic.src=url;download(url,info.role[0]+'.gif');gif.textContent='再存一次';gif.onclick=()=>download(url,info.role[0]+'.gif')}catch{gif.textContent='重试动图';$('notice').textContent='当前浏览器无法生成动图，请尝试保存静态图片。'}finally{gif.disabled=false}}
+ try{const still=(await frame(info,i)).toDataURL();pic.src=still;png.disabled=false;png.onclick=()=>download(still,info.role[0]+'.png')}catch(error){pic.alt='当前浏览器无法导出名片，请截图保存。'}
+ gif.onclick=async()=>{gif.disabled=true;gif.textContent='生成中…';try{const url=URL.createObjectURL(await animate(info,i));pic.src=url;download(url,info.role[0]+'.gif');gif.textContent='再存一次';gif.onclick=()=>download(url,info.role[0]+'.gif')}catch(error){gif.textContent='重试动图';$('notice').textContent='当前浏览器无法生成动图，请尝试保存静态图片。'}finally{gif.disabled=false}}
 }
 const style=document.createElement('style')
 style.textContent='.pet{width:min(71%,245px);height:auto;margin:6px auto -6px;display:block}.identity{text-align:center}.identity div{justify-content:center}.identity h1{margin-bottom:6px}.quote{color:#ffdf9e;font-weight:bold}.identity p{margin-inline:auto}.identity p+p{margin-top:8px}.hero .pet{position:absolute;width:26%;right:2%;top:6px;transform:rotate(9deg)}@media(max-width:420px){.hero .pet{width:24%;top:4px}.hero h1{margin-top:38px}}'

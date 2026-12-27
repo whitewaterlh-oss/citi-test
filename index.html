@@ -8,7 +8,7 @@
 *{box-sizing:border-box}
 :root{--ink:#142d35;--sub:#536469;--accent:#145A4D;--light:#DDF1EA;--line:#d9dedc;--bg:#f6f6f1}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Arial,"PingFang SC","Microsoft YaHei",sans-serif}
-main,header{width:min(100% - 36px,620px);margin:auto}
+main,header{width:calc(100% - 36px);max-width:620px;margin:auto}
 header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 header{padding:26px 0 19px;font-weight:bold;letter-spacing:1px;font-size:14px}
 header b{color:var(--accent)}
